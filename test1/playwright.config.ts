@@ -42,7 +42,7 @@ export default defineConfig({
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
 
-    /* Only on CI systems run the tests headless */
+    /* CI 下无头；本机若仍不弹窗，检查是否误设了环境变量 CI=1，或对 Fargo 用例执行 npm run test:e2e:fargo:headed（强制 --headed） */
     headless: !!process.env.CI,
   },
 
@@ -107,15 +107,19 @@ export default defineConfig({
   /* Folder for test artifacts such as screenshots, videos, traces, etc. */
   // outputDir: 'test-results/',
 
-  /* Run your local dev server before starting the tests */
-  webServer: {
-    /**
-     * Use the dev server by default for faster feedback loop.
-     * Use the preview server on CI for more realistic testing.
-     * Playwright will re-use the local server if there is already a dev-server running.
-     */
-    command: process.env.CI ? 'npm run preview' : 'npm run dev',
-    port: process.env.CI ? 4173 : 5173,
-    reuseExistingServer: !process.env.CI,
-  },
+  /* 外部 Fargo CRM 用例由 scripts/playwright-fargo-external.mjs 启动并设 FARGO_E2E_EXTERNAL_ONLY，跳过 webServer */
+  ...(process.env.FARGO_E2E_EXTERNAL_ONLY
+    ? {}
+    : {
+        webServer: {
+          /**
+           * Use the dev server by default for faster feedback loop.
+           * Use the preview server on CI for more realistic testing.
+           * Playwright will re-use the local server if there is already a dev-server running.
+           */
+          command: process.env.CI ? 'npm run preview' : 'npm run dev',
+          port: process.env.CI ? 4173 : 5173,
+          reuseExistingServer: !process.env.CI,
+        },
+      }),
 })
