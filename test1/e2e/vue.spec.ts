@@ -4,5 +4,6 @@ import { test, expect } from '@playwright/test'
 // https://playwright.dev/docs/intro
 test('visits the app root url', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('h1')).toHaveText('You did it!')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('数据汇总')
+  await expect(page.getByTestId('reminder-amount').first()).toHaveText('¥2,259')
 })
